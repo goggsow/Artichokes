@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Мини-игры</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body data-theme="dark">
+
+  <!-- ============ ВКЛАДКА 1: ГЛАВНАЯ ============ -->
+  <main id="menu-screen" class="screen tab-screen active">
+    <header class="menu-header">
+      <h1 class="app-title">Мини-игры</h1>
+      <button id="theme-modal-open" class="theme-toggle" type="button">
+        <span class="theme-icon">🎨</span>
+        <span class="theme-name">Темы</span>
+      </button>
+    </header>
+
+    <!-- Статус-бар: лига/рейтинг, монеты, победы, огонёк, магазин -->
+    <div class="status-bar">
+      <div id="league-chip" class="status-item status-item--league" title="Открыть турнир">
+        <span id="league-icon" class="league-icon">🥉</span>
+        <span id="rating-value" class="status-value">1000</span>
+        <span id="league-name" class="league-name">Бронза</span>
+      </div>
+      <div class="status-item" title="Монеты">
+        <span class="status-icon">🪙</span>
+        <span id="coin-balance" class="status-value">0</span>
+      </div>
+      <div class="status-item" title="Победы">
+        <span class="status-icon">🏆</span>
+        <span id="wins-count" class="status-value">0</span>
+      </div>
+      <div class="status-item" title="Серия дней (огонёк)">
+        <span id="streak-fire" class="status-icon">🔥</span>
+        <span id="streak-count" class="status-value">0</span>
+      </div>
+      <button id="shop-open" class="shop-open-btn" type="button">🛒</button>
+    </div>
+
+    <!-- Компактная карточка: Задание дня -->
+    <section class="daily-compact" aria-label="Задание дня">
+      <div class="dc-compact__left">
+        <div class="dc-compact__title">📅 Задание дня</div>
+        <div id="dc-compact-desc" class="dc-compact__desc">Судоку дня — общая для всех</div>
+      </div>
+      <button id="dc-open-btn" class="dc-compact__btn" type="button">Открыть</button>
+    </section>
+
+    <!-- Сетка игр -->
+    <section class="menu-grid" aria-label="Выбор игры">
+      <button class="game-card" data-game="sudoku" type="button">
+        <span class="game-card__icon" aria-hidden="true">🔢</span>
+        <span class="game-card__title">Судоку</span>
+        <span class="game-card__desc">Логическая головоломка 9×9</span>
+      </button>
+
+      <button class="game-card" data-game="minesweeper" type="button">
+        <span class="game-card__icon" aria-hidden="true">💣</span>
+        <span class="game-card__title">Сапёр</span>
+        <span class="game-card__desc">Найди все мины</span>
+      </button>
+
+      <button class="game-card" data-game="chess" type="button">
+        <span class="game-card__icon" aria-hidden="true">♟️</span>
+        <span class="game-card__title">Шахматы</span>
+        <span class="game-card__desc">Классическая партия</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- ============ ВКЛАДКА 2: ЗАДАНИЕ ДНЯ ============ -->
+  <section id="daily-screen" class="screen tab-screen" aria-label="Задание дня">
+    <header class="tab-header">
+      <h2 class="tab-title">📅 Задание дня</h2>
+    </header>
+    <div class="tab-body">
+      <div class="dc-month-bar">
+        <button id="dc-prev-month" class="dc-month-nav" type="button" aria-label="Предыдущий месяц">‹</button>
+        <div id="dc-month-label" class="dc-month-label">Декабрь 2026</div>
+        <button id="dc-next-month" class="dc-month-nav" type="button" aria-label="Следующий месяц">›</button>
+      </div>
+
+      <div class="dc-progress-card">
+        <div class="dc-progress-label">
+          <span id="dc-progress-count">0</span> / <span id="dc-progress-total">31</span> дней пройдено
+        </div>
+        <div class="dc-progress-bar">
+          <div id="dc-progress-fill" class="dc-progress-fill"></div>
+          <div class="dc-chest dc-chest--1" data-chest="10" title="Награда за 10 дней">🎁</div>
+          <div class="dc-chest dc-chest--2" data-chest="20" title="Награда за 20 дней">🎁</div>
+          <div class="dc-chest dc-chest--3" data-chest="30" title="Награда за 30 дней">🎁</div>
+        </div>
+      </div>
+
+      <div id="dc-calendar-full" class="dc-calendar-full"></div>
+
+      <div class="dc-day-detail">
+        <div id="dc-day-detail-header" class="dc-day-detail__header">Выберите день</div>
+        <div id="dc-day-detail-status" class="dc-day-detail__status"></div>
+        <button id="dc-day-detail-btn" class="dc-day-detail__btn" type="button">Играть</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ВКЛАДКА 3: ТУРНИР ============ -->
+  <section id="tournament-screen" class="screen tab-screen" aria-label="Турнир">
+    <header class="tab-header">
+      <h2 class="tab-title">🏆 Турнир</h2>
+      <span id="tournament-mode" class="tournament-badge">Офлайн</span>
+    </header>
+    <div class="tab-body">
+      <div id="league-list" class="league-list"></div>
+
+      <div class="leaderboard-wrap">
+        <div class="leaderboard-header">
+          <h3 class="leaderboard-title">Таблица лидеров</h3>
+          <span id="leaderboard-league" class="leaderboard-league">Бронза</span>
+        </div>
+        <div id="leaderboard" class="leaderboard"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ВКЛАДКА 4: ПРОФИЛЬ ============ -->
+  <section id="profile-screen" class="screen tab-screen" aria-label="Профиль">
+    <header class="tab-header">
+      <h2 class="tab-title">👤 Профиль</h2>
+    </header>
+    <div class="tab-body">
+      <div class="profile-card">
+        <div id="profile-avatar" class="profile-avatar">🙂</div>
+        <div class="profile-info">
+          <div id="profile-nick" class="profile-nick">Игрок</div>
+          <div class="profile-league">
+            <span id="profile-league-icon">🥉</span>
+            <span id="profile-league-name">Бронза</span>
+            <span id="profile-rating">1000 ⭐</span>
+          </div>
+        </div>
+        <button id="profile-edit-btn" class="profile-edit-btn" type="button" title="Редактировать">✏️</button>
+      </div>
+
+      <div id="avatar-picker" class="avatar-picker hidden">
+        <div class="avatar-picker__label">Выберите аватар:</div>
+        <div id="avatar-grid" class="avatar-grid"></div>
+      </div>
+
+      <div id="nick-editor" class="nick-editor hidden">
+        <input id="nick-input" class="nick-input" type="text" maxlength="20" placeholder="Ваш ник">
+        <button id="nick-save-btn" class="nick-save-btn" type="button">Сохранить</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stats-card">
+          <div class="stats-card__label">Рейтинг</div>
+          <div id="stat-rating" class="stats-card__value">1000</div>
+        </div>
+        <div class="stats-card">
+          <div class="stats-card__label">Лига</div>
+          <div id="stat-league" class="stats-card__value">Бронза</div>
+        </div>
+        <div class="stats-card">
+          <div class="stats-card__label">Всего побед</div>
+          <div id="stat-wins" class="stats-card__value">0</div>
+        </div>
+        <div class="stats-card">
+          <div class="stats-card__label">Макс. огонёк</div>
+          <div id="stat-streak" class="stats-card__value">0</div>
+        </div>
+      </div>
+
+      <div class="stats-section">
+        <div class="stats-section__title">Победы по играм</div>
+        <div class="stats-row">
+          <span class="stats-row__icon">🔢</span>
+          <span class="stats-row__name">Судоку</span>
+          <span id="stat-wins-sudoku" class="stats-row__value">0</span>
+        </div>
+        <div class="stats-row">
+          <span class="stats-row__icon">💣</span>
+          <span class="stats-row__name">Сапёр</span>
+          <span id="stat-wins-minesweeper" class="stats-row__value">0</span>
+        </div>
+        <div class="stats-row">
+          <span class="stats-row__icon">♟️</span>
+          <span class="stats-row__name">Шахматы</span>
+          <span id="stat-wins-chess" class="stats-row__value">0</span>
+        </div>
+      </div>
+
+      <div class="account-block">
+        <div class="account-block__title">Аккаунт</div>
+        <div id="account-status" class="account-status">Локальный профиль</div>
+
+        <div id="auth-form" class="auth-form">
+          <input id="auth-email" class="auth-input" type="email" placeholder="Email">
+          <input id="auth-password" class="auth-input" type="password" placeholder="Пароль (от 6 символов)">
+          <div class="auth-buttons">
+            <button id="auth-login-btn" class="auth-btn auth-btn--primary" type="button">Войти</button>
+            <button id="auth-register-btn" class="auth-btn" type="button">Регистрация</button>
+          </div>
+          <button id="auth-google-btn" class="auth-btn auth-btn--google" type="button">Войти через Google</button>
+          <div id="auth-hint" class="auth-hint"></div>
+        </div>
+
+        <div id="auth-logged" class="auth-logged hidden">
+          <div id="auth-logged-email" class="auth-logged__email"></div>
+          <button id="auth-logout-btn" class="auth-btn" type="button">Выйти</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ЭКРАН СУДОКУ ============ -->
+  <section id="sudoku-screen" class="screen game-screen" aria-label="Судоку">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-back>← Назад</button>
+      <h2 class="topbar__title">Судоку</h2>
+      <span class="topbar__spacer"></span>
+    </div>
+    <div class="game-body">
+      <div id="sudoku-root" class="game-root"></div>
+    </div>
+  </section>
+
+  <!-- ============ ЭКРАН САПЁРА ============ -->
+  <section id="minesweeper-screen" class="screen game-screen" aria-label="Сапёр">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-back>← Назад</button>
+      <h2 class="topbar__title">Сапёр</h2>
+      <span class="topbar__spacer"></span>
+    </div>
+    <div class="game-body">
+      <div id="minesweeper-root" class="game-root"></div>
+    </div>
+  </section>
+
+  <!-- ============ ЭКРАН ШАХМАТ ============ -->
+  <section id="chess-screen" class="screen game-screen" aria-label="Шахматы">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-back>← Назад</button>
+      <h2 class="topbar__title">Шахматы</h2>
+      <span class="topbar__spacer"></span>
+    </div>
+    <div class="game-body">
+      <div id="chess-root" class="game-root"></div>
+    </div>
+  </section>
+
+  <!-- ============ НИЖНЯЯ НАВИГАЦИЯ (4 ВКЛАДКИ) ============ -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Навигация">
+    <button class="nav-tab active" data-tab="menu" type="button">
+      <span class="nav-tab__icon">🏠</span>
+      <span class="nav-tab__label">Главная</span>
+    </button>
+    <button class="nav-tab" data-tab="daily" type="button">
+      <span class="nav-tab__icon">📅</span>
+      <span class="nav-tab__label">Задание</span>
+    </button>
+    <button class="nav-tab" data-tab="tournament" type="button">
+      <span class="nav-tab__icon">🏆</span>
+      <span class="nav-tab__label">Турнир</span>
+    </button>
+    <button class="nav-tab" data-tab="profile" type="button">
+      <span class="nav-tab__icon">👤</span>
+      <span class="nav-tab__label">Профиль</span>
+    </button>
+  </nav>
+
+  <!-- ============ МОДАЛЬНОЕ ОКНО: ТЕМЫ (ФОН + АКЦЕНТ) ============ -->
+  <div id="theme-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Выбор темы">
+    <div class="modal__card">
+      <div class="modal__header">
+        <h3 class="modal__title">🎨 Оформление</h3>
+        <button type="button" class="modal__close" data-close-theme aria-label="Закрыть">×</button>
+      </div>
+
+      <div class="theme-section">
+        <div class="theme-section__label">1. Цвет фона:</div>
+        <div class="color-row" id="bg-dots">
+          <button type="button" class="color-dot" data-bg="light" style="--dot-color: #f4f6fb;" title="Светлый"></button>
+          <button type="button" class="color-dot active" data-bg="dark" style="--dot-color: #12141c;" title="Тёмный"></button>
+          <button type="button" class="color-dot" data-bg="oled" style="--dot-color: #000000;" title="Чёрный OLED"></button>
+          <button type="button" class="color-dot" data-bg="sepia" style="--dot-color: #f5eedc;" title="Кремовый"></button>
+          <button type="button" class="color-dot" data-bg="forest" style="--dot-color: #0b1a12;" title="Тёмно-зелёный"></button>
+          <button type="button" class="color-dot" data-bg="navy" style="--dot-color: #0f172a;" title="Глубокий синий"></button>
+        </div>
+      </div>
+
+      <div class="theme-section" style="margin-top: 18px;">
+        <div class="theme-section__label">2. Цвет акцента:</div>
+        <div class="color-row" id="accent-dots">
+          <button type="button" class="color-dot active" data-accent="blue" style="--dot-color: #4f7cff;" title="Синий"></button>
+          <button type="button" class="color-dot" data-accent="emerald" style="--dot-color: #12b76a;" title="Изумрудный"></button>
+          <button type="button" class="color-dot" data-accent="purple" style="--dot-color: #8b5cf6;" title="Фиолетовый"></button>
+          <button type="button" class="color-dot" data-accent="orange" style="--dot-color: #f97316;" title="Оранжевый"></button>
+          <button type="button" class="color-dot" data-accent="pink" style="--dot-color: #ec4899;" title="Розовый"></button>
+          <button type="button" class="color-dot" data-accent="retro" style="--dot-color: #22c55e;" title="Неоновый зелёный"></button>
+        </div>
+      </div>
+
+      <button type="button" class="modal__ok" data-close-theme>Готово</button>
+    </div>
+  </div>
+
+  <!-- ============ МОДАЛЬНОЕ ОКНО: МАГАЗИН ============ -->
+  <div id="shop-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Магазин бустов">
+    <div class="modal__card">
+      <div class="modal__header">
+        <h3 class="modal__title">🛒 Магазин бустов</h3>
+        <button type="button" class="modal__close" data-close-shop aria-label="Закрыть">×</button>
+      </div>
+      <div style="margin-bottom: 12px; font-size: 0.9rem; color: var(--text-muted);">
+        Баланс: <strong id="shop-coin-balance" style="color: var(--text);">0</strong> 🪙
+      </div>
+      <div class="shop-list"></div>
+    </div>
+  </div>
+
+  <!-- ============ МОДАЛЬНОЕ ОКНО: ЕЖЕДНЕВНАЯ НАГРАДА ============ -->
+  <div id="daily-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Ежедневная награда">
+    <div class="modal__card">
+      <div class="modal__header">
+        <h3 class="modal__title">🎁 Ежедневная награда</h3>
+        <button type="button" class="modal__close" data-close-daily aria-label="Закрыть">×</button>
+      </div>
+      <div class="daily-content">
+        <div class="daily-coins">+10 🪙</div>
+        <div class="daily-streak">Серия: 1 дн.</div>
+        <div class="daily-boost" style="display: none;"></div>
+      </div>
+      <button type="button" class="modal__ok" data-close-daily>Забрать</button>
+    </div>
+  </div>
+
+  <!-- ============ МОДАЛЬНОЕ ОКНО: ПРОФИЛЬ ИГРОКА ============ -->
+  <div id="player-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Профиль игрока">
+    <div class="modal__card player-modal-card">
+      <div class="modal__header">
+        <h3 class="modal__title">Профиль игрока</h3>
+        <button type="button" class="modal__close" data-close-player aria-label="Закрыть">×</button>
+      </div>
+      <div id="player-modal-body" class="player-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ============ ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ (ТОСТ) ============ -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+  <script src="minesweeper.js"></script>
+  <script src="sudoku.js"></script>
+  <script src="chess.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
