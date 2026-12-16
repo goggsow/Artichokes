@@ -8,7 +8,7 @@
   /* ============================================================
      КОНФИГ SUPABASE (впишите свои ключи при необходимости)
      ============================================================ */
-  const PROJECT_ID = 'zzitqjpgeqjixwkvwwwf';
+  const PROJECT_ID = 'zzitqjpgeqjixwkvwvwf';
   const SUPABASE_CONFIG = {
     url: 'https://' + PROJECT_ID + '.supabase.co',
     anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6aXRxanBnZXFqaXh3a3Z3dndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MjM4MzMsImV4cCI6MjExMjk5OTgzM30.nAtxWWt4SgNM7pqcssCmx39GiAXqdRcZOvbCuZyPq9Y'
